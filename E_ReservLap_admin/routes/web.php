@@ -58,7 +58,9 @@ Route::middleware('auth')->group(function () {
         })->name('user.home');
 
         Route::get('/lapangan', function() {
-            $lapangans = \App\Models\Field::where('status', 'available')->get();
+            $lapangans = \App\Models\Field::withCount(['bookings as bookings_today_count' => function($query) {
+                $query->whereDate('created_at', now()->toDateString());
+            }])->get();
             return view('Home.Lapangan', compact('lapangans'));
         })->name('lapangan.index');
 

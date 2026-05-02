@@ -204,9 +204,19 @@
                     <h4>{{ $field->name }}</h4>
                     <span class="location"><i class="fa-solid fa-location-dot"></i> {{ $field->type }} • Indoor</span>
                 </div>
-                <span class="field-status {{ $field->status == 'active' ? 'status-available' : 'status-full' }}">
-                    {{ $field->status == 'active' ? 'Tersedia' : 'Penuh' }}
-                </span>
+                @if($field->status == 'unavailable')
+                    <span class="field-status status-full">
+                        Penuh
+                    </span>
+                @elseif($field->bookings_today_count > 0)
+                    <span class="field-status status-full" style="background: #FFF5F5; color: #F56565;">
+                        Pesan Hari Ini: {{ $field->bookings_today_count }}
+                    </span>
+                @else
+                    <span class="field-status status-available">
+                        Tersedia
+                    </span>
+                @endif
             </div>
             <div class="field-item-bottom">
                 <span class="field-price" style="font-weight: 700; color: var(--primary); font-size: 14px;">Rp {{ number_format($field->price, 0, ',', '.') }}</span>

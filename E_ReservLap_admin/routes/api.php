@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\UserController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Storage;
 
 // ── API Resources ─────────────────────────────────
 Route::apiResource('users', UserController::class);
@@ -44,3 +45,19 @@ Route::middleware('auth:sanctum')->group(function () {
         return response()->json(['data' => $request->user()]);
     });
 });
+
+// Image Proxy untuk mengatasi CORS di Flutter Web
+// Ganti bagian Image Proxy di routes/api.php menjadi seperti ini:
+
+Route::get('/image-proxy/{path}', function ($path) {
+    // 1. Dapatkan path fisik file di dalam storage/app/public
+    $fullPath = storage_path('app/public/' . $path);
+
+    // 2. Cek apakah file benar-benar ada
+    if (!file_exists($fullPath)) {
+        abort(404);
+    }
+
+    // 3. Kirim file sebagai response (ini otomatis mendeteksi Content-Type)
+    return response()->file($fullPath);
+})->where('path', '.*');

@@ -43,8 +43,9 @@
                     </select>
                 </div>
 
+                {{--jadikan wajib diisi--}}
                 <div class="form-group full-width">
-                    <label class="form-label">Foto Lapangan <span class="optional">(opsional)</span></label>
+                    <label class="form-label">Foto Lapangan <span class="optional" style="color: red;">Harus diisi</span></label>
                     <div class="upload-zone" id="upload-zone" onclick="document.getElementById('foto_lapangan').click()" ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="handleDrop(event)">
                         <div id="upload-placeholder">
                             <div class="upload-icon">🖼️</div>

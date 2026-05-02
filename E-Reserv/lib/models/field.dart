@@ -26,18 +26,28 @@ class Field {
   });
 
   factory Field.fromJson(Map<String, dynamic> json) {
-    // Handle image path dari Laravel (menambahkan prefix /storage/)
-    String? fullImageUrl = json['foto_lapangan'] as String?;
-    if (fullImageUrl != null && !fullImageUrl.startsWith('http')) {
-      fullImageUrl = 'http://localhost:8000/storage/$fullImageUrl';
+    // Ambil path mentah dari API (bisa dari accessor 'gambar' atau raw 'foto_lapangan')
+    String? rawPath = (json['gambar'] as String?) ?? (json['foto_lapangan'] as String?);
+    String? fullImageUrl;
+
+    if (rawPath != null) {
+      if (rawPath.startsWith('http')) {
+        fullImageUrl = rawPath; // Sudah URL penuh
+      } else {
+        // Hapus awalan '/' atau 'storage/' jika ada agar tidak double saat digabung
+        String cleanPath = rawPath.replaceFirst(RegExp(r'^/?(storage/)?'), '');
+        fullImageUrl = 'http://localhost:8000/api/image-proxy/$cleanPath';
+      }
     }
 
     return Field(
       id: (json['id'] as int?) ?? 0,
       name: (json['name'] as String?) ?? 'Tanpa Nama',
-      category: (json['type']?.toString()) ?? 'Lainnya',
+      category: (json['type']?.toString()) ?? (json['category']?.toString()) ?? 'Lainnya',
       locationType: (json['location_type']?.toString()) ?? 'Indoor',
-      pricePerHour: (json['price'] is num) ? (json['price'] as num).toInt() : int.tryParse(json['price']?.toString() ?? '0') ?? 0,
+      pricePerHour: (json['price'] is num) 
+          ? (json['price'] as num).toInt() 
+          : (double.tryParse(json['price']?.toString() ?? '0') ?? 0).toInt(),
       capacity: (json['capacity'] as int?) ?? 10,
       rating: (json['rating'] as num?)?.toDouble() ?? 5.0,
       reviewCount: (json['review_count'] as int?) ?? 0,

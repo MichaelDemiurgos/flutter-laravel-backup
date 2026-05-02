@@ -17,6 +17,21 @@ class Field extends Model
         'description',
     ];
 
+    protected $appends = ['gambar'];
+
+    public function getGambarAttribute()
+    {
+        if (!$this->foto_lapangan) {
+            return 'https://via.placeholder.com/80x80?text=No+Image';
+        }
+
+        if (filter_var($this->foto_lapangan, FILTER_VALIDATE_URL)) {
+            return $this->foto_lapangan;
+        }
+
+        return url('api/image-proxy/' . $this->foto_lapangan);
+    }
+
     public function schedules()
     {
         return $this->hasMany(Schedule::class);

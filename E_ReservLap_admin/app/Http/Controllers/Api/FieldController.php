@@ -13,13 +13,7 @@ class FieldController extends Controller
 {
     public function index()
     {
-
-        $fields = Field::all();
-        $schedules = Schedule::all();
-
-        return response()->json(
-            Field::all(['id', 'name', 'foto_lapangan', 'type', 'price', 'status', 'description', 'capacity', 'location_type'])
-        );
+        return response()->json(Field::all());
     }
 
     public function show($id)
