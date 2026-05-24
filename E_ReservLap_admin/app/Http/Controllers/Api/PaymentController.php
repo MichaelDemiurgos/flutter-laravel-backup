@@ -63,8 +63,11 @@ class PaymentController extends Controller
 
         $snapToken = Snap::getSnapToken($params);
 
+        $redirectUrl = 'https://app.sandbox.midtrans.com/snap/v2/vtweb/' . $snapToken; // redirect lgsg ke flutter
+
         return response()->json([
             'snap_token' => $snapToken,
+            'redirect_url' => $redirectUrl,
             'payment'    => $payment,
         ]);
     }

@@ -9,7 +9,8 @@ class BookingScreen extends StatefulWidget {
   final Field field;
   final Slot slot;
   final DateTime date;
-  const BookingScreen({super.key, required this.field, required this.slot, required this.date});
+  const BookingScreen(
+      {super.key, required this.field, required this.slot, required this.date});
   @override
   State<BookingScreen> createState() => _BookingScreenState();
 }
@@ -33,15 +34,32 @@ class _BookingScreenState extends State<BookingScreen> {
   }
 
   @override
-  void dispose() { _nameCtrl.dispose(); _phoneCtrl.dispose(); super.dispose(); }
+  void dispose() {
+    _nameCtrl.dispose();
+    _phoneCtrl.dispose();
+    super.dispose();
+  }
 
   int get _totalPrice => widget.field.pricePerHour * 1; // 1 jam per slot
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
+
+    // Ambil user yang lagi login saat ini
+    final user = AuthService.currentUser;
+    if (user == null) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Anda belum login!'),
+          backgroundColor: AppColors.error));
+      return;
+    }
+
     setState(() => _isLoading = true);
     try {
+      print("DEBUG USER ID YANG DIKIRIM: ${user.id}");
       final booking = await BookingService.create(
+        userId:
+            user.id, // <--- SEKARANG UDAH DINAMIS DIAMBIL DARI USER ID LOGIN!
         fieldId: widget.field.id,
         slotId: widget.slot.id,
         date: widget.date,
@@ -49,13 +67,19 @@ class _BookingScreenState extends State<BookingScreen> {
         endTime: widget.slot.endTime,
         durationHours: 1,
         totalPrice: _totalPrice,
-        personCount: _personCount,
+        personCount:
+            _personCount, // <--- Ini counter jumlah orang dari UI lu (5 orang)
       );
       if (!mounted) return;
-      Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => PaymentScreen(booking: booking, field: widget.field)));
+      Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+              builder: (_) =>
+                  PaymentScreen(booking: booking, field: widget.field)));
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString()), backgroundColor: AppColors.error));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(e.toString()), backgroundColor: AppColors.error));
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -64,12 +88,14 @@ class _BookingScreenState extends State<BookingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Konfirmasi Booking'), leading: const BackButton()),
+      appBar: AppBar(
+          title: const Text('Konfirmasi Booking'), leading: const BackButton()),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Form(
           key: _formKey,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             // Detail booking card
             Card(
               child: Padding(
@@ -77,30 +103,57 @@ class _BookingScreenState extends State<BookingScreen> {
                 child: Column(children: [
                   Row(children: [
                     Container(
-                      width: 44, height: 44,
-                      decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(12)),
-                      child: Center(child: Text(_emoji(widget.field.category), style: const TextStyle(fontSize: 22))),
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                          color: AppColors.primaryLight,
+                          borderRadius: BorderRadius.circular(12)),
+                      child: Center(
+                          child: Text(_emoji(widget.field.category),
+                              style: const TextStyle(fontSize: 22))),
                     ),
                     const SizedBox(width: 12),
-                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(widget.field.name, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
-                      Text('${widget.field.category} · ${widget.field.locationType}',
-                          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-                    ])),
+                    Expanded(
+                        child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                          Text(widget.field.name,
+                              style: const TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.textPrimary)),
+                          Text(
+                              '${widget.field.category} · ${widget.field.locationType}',
+                              style: const TextStyle(
+                                  fontSize: 12,
+                                  color: AppColors.textSecondary)),
+                        ])),
                   ]),
                   const Divider(height: 24),
-                  InfoRow(icon: Icons.calendar_today_outlined, label: 'Tanggal', value: formatDate(widget.date)),
+                  InfoRow(
+                      icon: Icons.calendar_today_outlined,
+                      label: 'Tanggal',
+                      value: formatDate(widget.date)),
                   const Divider(height: 1),
-                  InfoRow(icon: Icons.schedule_outlined, label: 'Waktu', value: '${widget.slot.startTime} – ${widget.slot.endTime}'),
+                  InfoRow(
+                      icon: Icons.schedule_outlined,
+                      label: 'Waktu',
+                      value:
+                          '${widget.slot.startTime} – ${widget.slot.endTime}'),
                   const Divider(height: 1),
                   InfoRow(
                     icon: Icons.people_outline_rounded,
                     label: 'Sisa Kapasitas',
-                    value: '${widget.slot.remainingCapacity}/${widget.slot.capacity} orang',
+                    value:
+                        '${widget.slot.remainingCapacity}/${widget.slot.capacity} orang',
                     valueColor: AppColors.success,
                   ),
                   const Divider(height: 1),
-                  InfoRow(icon: Icons.payments_outlined, label: 'Harga', value: formatPrice(_totalPrice), valueColor: AppColors.primary),
+                  InfoRow(
+                      icon: Icons.payments_outlined,
+                      label: 'Harga',
+                      value: formatPrice(_totalPrice),
+                      valueColor: AppColors.primary),
                 ]),
               ),
             ),
@@ -112,9 +165,11 @@ class _BookingScreenState extends State<BookingScreen> {
               controller: _nameCtrl,
               decoration: const InputDecoration(
                 labelText: 'Nama Lengkap',
-                prefixIcon: Icon(Icons.person_outline_rounded, size: 20, color: AppColors.textHint),
+                prefixIcon: Icon(Icons.person_outline_rounded,
+                    size: 20, color: AppColors.textHint),
               ),
-              validator: (v) => (v == null || v.trim().isEmpty) ? 'Nama wajib diisi' : null,
+              validator: (v) =>
+                  (v == null || v.trim().isEmpty) ? 'Nama wajib diisi' : null,
             ),
             const SizedBox(height: 12),
             TextFormField(
@@ -122,9 +177,12 @@ class _BookingScreenState extends State<BookingScreen> {
               keyboardType: TextInputType.phone,
               decoration: const InputDecoration(
                 labelText: 'No. WhatsApp',
-                prefixIcon: Icon(Icons.phone_outlined, size: 20, color: AppColors.textHint),
+                prefixIcon: Icon(Icons.phone_outlined,
+                    size: 20, color: AppColors.textHint),
               ),
-              validator: (v) => (v == null || v.trim().isEmpty) ? 'Nomor WA wajib diisi' : null,
+              validator: (v) => (v == null || v.trim().isEmpty)
+                  ? 'Nomor WA wajib diisi'
+                  : null,
             ),
             const SizedBox(height: 24),
 
@@ -134,45 +192,72 @@ class _BookingScreenState extends State<BookingScreen> {
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Row(children: [
-                  const Icon(Icons.people_outline_rounded, color: AppColors.primary, size: 20),
+                  const Icon(Icons.people_outline_rounded,
+                      color: AppColors.primary, size: 20),
                   const SizedBox(width: 12),
-                  const Text('Jumlah Orang', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+                  const Text('Jumlah Orang',
+                      style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary)),
                   const Spacer(),
                   // Counter
                   Row(children: [
                     GestureDetector(
-                      onTap: _personCount > 1 ? () => setState(() => _personCount--) : null,
+                      onTap: _personCount > 1
+                          ? () => setState(() => _personCount--)
+                          : null,
                       child: Container(
-                        width: 32, height: 32,
+                        width: 32,
+                        height: 32,
                         decoration: BoxDecoration(
-                          color: _personCount > 1 ? AppColors.primaryLight : AppColors.surface,
+                          color: _personCount > 1
+                              ? AppColors.primaryLight
+                              : AppColors.surface,
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: _personCount > 1 ? AppColors.primary.withOpacity(0.3) : AppColors.border),
+                          border: Border.all(
+                              color: _personCount > 1
+                                  ? AppColors.primary.withOpacity(0.3)
+                                  : AppColors.border),
                         ),
-                        child: Icon(Icons.remove_rounded, size: 18,
-                            color: _personCount > 1 ? AppColors.primary : AppColors.textHint),
+                        child: Icon(Icons.remove_rounded,
+                            size: 18,
+                            color: _personCount > 1
+                                ? AppColors.primary
+                                : AppColors.textHint),
                       ),
                     ),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Text('$_personCount', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                      child: Text('$_personCount',
+                          style: const TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.textPrimary)),
                     ),
                     GestureDetector(
                       onTap: _personCount < widget.slot.remainingCapacity
                           ? () => setState(() => _personCount++)
                           : null,
                       child: Container(
-                        width: 32, height: 32,
+                        width: 32,
+                        height: 32,
                         decoration: BoxDecoration(
-                          color: _personCount < widget.slot.remainingCapacity ? AppColors.primaryLight : AppColors.surface,
+                          color: _personCount < widget.slot.remainingCapacity
+                              ? AppColors.primaryLight
+                              : AppColors.surface,
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(
-                              color: _personCount < widget.slot.remainingCapacity
-                                  ? AppColors.primary.withOpacity(0.3)
-                                  : AppColors.border),
+                              color:
+                                  _personCount < widget.slot.remainingCapacity
+                                      ? AppColors.primary.withOpacity(0.3)
+                                      : AppColors.border),
                         ),
-                        child: Icon(Icons.add_rounded, size: 18,
-                            color: _personCount < widget.slot.remainingCapacity ? AppColors.primary : AppColors.textHint),
+                        child: Icon(Icons.add_rounded,
+                            size: 18,
+                            color: _personCount < widget.slot.remainingCapacity
+                                ? AppColors.primary
+                                : AppColors.textHint),
                       ),
                     ),
                   ]),
@@ -180,8 +265,10 @@ class _BookingScreenState extends State<BookingScreen> {
               ),
             ),
             const SizedBox(height: 8),
-            Text('Maksimal ${widget.slot.remainingCapacity} orang tersisa untuk slot ini',
-                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+            Text(
+                'Maksimal ${widget.slot.remainingCapacity} orang tersisa untuk slot ini',
+                style: const TextStyle(
+                    fontSize: 12, color: AppColors.textSecondary)),
 
             const SizedBox(height: 28),
             PrimaryButton(
@@ -198,7 +285,14 @@ class _BookingScreenState extends State<BookingScreen> {
   }
 
   String _emoji(String cat) {
-    const map = {'Futsal': '⚽', 'Badminton': '🏸', 'Basket': '🏀', 'Voli': '🏐', 'Tenis Meja': '🏓', 'Tenis': '🎾'};
+    const map = {
+      'Futsal': '⚽',
+      'Badminton': '🏸',
+      'Basket': '🏀',
+      'Voli': '🏐',
+      'Tenis Meja': '🏓',
+      'Tenis': '🎾'
+    };
     return map[cat] ?? '🏟️';
   }
 }

@@ -9,8 +9,11 @@ import 'api_service.dart';
 class BookingService {
   // TODO: POST /api/bookings
   // POST /api/bookings
+  // POST /api/bookings
+  // POST /api/bookings
   static Future<Booking> create({
-    required int fieldId,
+    required int userId,
+    required int fieldId, // <--- Diterima dari screen
     required int slotId,
     required DateTime date,
     required String startTime,
@@ -20,7 +23,8 @@ class BookingService {
     required int personCount,
   }) async {
     final res = await ApiService.post('/bookings', {
-      'field_id': fieldId,
+      'user_id': userId,
+      'field_id': fieldId, // <--- INI DIA YANG KETINGGALAN, TAMBAHIN BARIS INI!
       'slot_id': slotId,
       'date': date.toIso8601String().split('T').first,
       'start_time': startTime,

@@ -8,13 +8,24 @@ import 'api_service.dart';
 
 class PaymentService {
   // GET Snap Token dari Midtrans via Laravel
-  static Future<String> getSnapToken(int bookingId, int amount) async {
-    final res = await ApiService.post('/payments/store', {
-      'booking_id': bookingId, 
-      'amount': amount
-    });
-    return res['snap_token'];
+  // Ganti return type-nya jadi Future<Map<String, dynamic>> atau Future<dynamic>
+  static Future<Map<String, dynamic>> getSnapToken(
+      int bookingId, int amount) async {
+    try {
+      // Tembak API Laravel
+      final res = await ApiService.post('/payments/store', {
+        'booking_id': bookingId,
+        'amount': amount,
+      });
+
+      // Karena Laravel lu ngirimnya langsung polosan tanpa bungkus 'data',
+      // langsung return si 'res' ini sebagai Map!
+      return res as Map<String, dynamic>;
+    } catch (e) {
+      throw Exception('Gagal memproses token pembayaran: $e');
+    }
   }
+
   // TODO: POST /api/payments
   static Future<Payment> create({
     required int bookingId,

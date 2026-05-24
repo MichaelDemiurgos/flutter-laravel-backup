@@ -26,6 +26,7 @@ class BookingController extends Controller
             'end_time'       => 'required',
             'duration_hours' => 'required|integer|min:1',
             'total_price'    => 'required|integer|min:0',
+            'person_count'   => 'nullable|integer',
         ]);
 
         $booking = Booking::create([
@@ -37,6 +38,7 @@ class BookingController extends Controller
             'end_time'       => $request->end_time,
             'duration_hours' => $request->duration_hours,
             'total_price'    => $request->total_price,
+            'person_count'   => $request->person_count,
             'status'         => 'pending',
         ]);
 
